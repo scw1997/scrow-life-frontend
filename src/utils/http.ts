@@ -5,10 +5,10 @@ import Axios, {
     type AxiosResponse
 } from 'axios';
 import useGlobalStore from '@/store';
-import { environment, generateDeviceID } from '@/utils/tools.ts';
+import { environment } from '@/utils/tools.ts';
 import router from '@/router';
 import notification from '@/utils/notification.ts';
-const globalStore = useGlobalStore();
+import message from '@/utils/message.ts';
 const CancelToken = Axios.CancelToken;
 
 type CustomConfig = {
@@ -37,13 +37,6 @@ instance.interceptors.request.use(
             config.headers['Content-Type'] = 'application/json';
         }
         config.headers.authorization = `Bearer ${token}`;
-        // 当前浏览器唯一设备标识ID，限制同一浏览器设备只能登录一个账号（暂不限制一个账号可在多个设备登录）
-        if (!storageDeviceId) {
-            storageDeviceId = await generateDeviceID();
-            localStorage.setItem(deviceIdKey, storageDeviceId);
-        }
-
-        config.headers['device-id'] = storageDeviceId;
         return config;
     },
     (err: AxiosError) => {
@@ -118,10 +111,11 @@ const handleRes = async (
                     isNotifying = true;
                     clearUserStorage();
                     router.replace({ name: 'login' });
+                    message.loading(false);
                     notification.error('登录状态失效', msg);
                     return;
                 }
-
+                message.loading(false);
                 notification.error(`请求异常：${code}`, msg);
 
                 reject(msg);
@@ -129,6 +123,7 @@ const handleRes = async (
     } else {
         const { statusText = '数据请求失败' } = res || {};
         if (!config?.isControl && !isNotifying) {
+            message.loading(false);
             notification.error(`请求异常：${String(res?.status)}`, statusText);
         }
         reject(statusText);
@@ -156,11 +151,10 @@ const createHttpMethod = (method: 'get' | 'post' | 'put' | 'delete', ...rest: an
             .then((res: AxiosResponse) => {
                 handleRes(res, resolve, reject, config);
             })
-            .catch((err: { code: string | number; message: string }) => {
-                const { code, message } = err;
-
-                notification.error(`请求异常：${String(code)}`, message);
-                reject(message);
+            .catch((err) => {
+                notification.error(`请求异常：${String(err.code)}`, err.message);
+                message.loading(false);
+                reject(err.message);
             });
     });
 };

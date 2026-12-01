@@ -1,7 +1,5 @@
 import { defineStore } from 'pinia';
 
-const storageUser = localStorage.getItem('user');
-
 interface StoreStatesType {
     //全局用户信息
     userInfo: Record<string, any> | null;
@@ -10,7 +8,7 @@ interface StoreStatesType {
 }
 const useGlobalStore = defineStore('global', {
     state: (): StoreStatesType => ({
-        userInfo: storageUser ? JSON.parse(storageUser) : null,
+        userInfo: null,
         token: localStorage.getItem('token')
     }),
     actions: {
@@ -20,7 +18,6 @@ const useGlobalStore = defineStore('global', {
         },
         setUserInfo(data: StoreStatesType['userInfo']) {
             this.userInfo = data;
-            localStorage.setItem('user', JSON.stringify(data));
         },
 
         //重置登陆状态和用户信息
