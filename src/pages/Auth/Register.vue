@@ -50,9 +50,11 @@ const rules: FormRules = {
     confirm_password: {
         required: true,
         trigger: ['blur', 'input'],
-        message: '两次输入的密码不一致',
+        message: '密码无效或两次输入的密码不一致',
         validator: (_, value) => {
-            return value === model.value.password ? true : new Error('两次输入的密码不一致');
+            return !!value && value === model.value.password
+                ? true
+                : new Error('密码无效或两次输入的密码不一致');
         }
     },
     email: {
@@ -79,15 +81,12 @@ const renderCountDown = (props: {
     return h(
         NButton,
         { disabled: true, class: 'countdown-button' },
-        `${props.minutes === 1 ? 60 : props.seconds}秒后可重新获取`
+        () => `${props.minutes === 1 ? 60 : props.seconds}秒后可重新获取`
     );
 };
 
 const handleSendCode = async () => {
-    const email = model.value.email;
-    if (!email) {
-        return message.error('请输入邮箱');
-    }
+    await formRef.value?.validate(() => {}, ['email']);
     message.loading(true);
     await http.post(user.sendCode, { email: model.value.email });
     message.loading(false);

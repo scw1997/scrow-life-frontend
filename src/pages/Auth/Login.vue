@@ -80,12 +80,28 @@ const handleSubmit = async () => {
             </n-form-item>
 
             <n-form-item label="密码" path="password">
-                <n-input v-model:value="model.password" />
+                <n-input v-model:value="model.password">
+                    <template #suffix>
+                        <n-button
+                            text
+                            round
+                            type="primary"
+                            @click="
+                                () => {
+                                    router.push({ name: 'findPwd' });
+                                }
+                            "
+                        >
+                            忘记密码
+                        </n-button>
+                    </template>
+                </n-input>
             </n-form-item>
             <NSpace size="large" align="center" class="space" justify="center">
                 <n-button class="btn-submit" round type="primary" @click="handleSubmit">
                     登录
                 </n-button>
+
                 <NButton
                     text
                     type="primary"

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { NMenu, NTabs, NTabPane, NSkeleton } from 'naive-ui';
 import { navOptions } from '@/pages/Dashboard/config.ts';
-import { ref, watch, watchEffect } from 'vue';
+import { onMounted, ref, watch, watchEffect } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import http from '@/utils/http.ts';
+import { user } from '@/api';
 const router = useRouter();
 const route = useRoute();
 const navValue = ref<string>('all');

@@ -25,8 +25,8 @@ const router = createRouter({
                     component: () => import('@/pages/Auth/Register.vue') // 路由级懒加载
                 },
                 {
-                    path: 'findpwd',
-                    name: 'findpwd',
+                    path: 'find_pwd',
+                    name: 'findPwd',
                     component: () => import('@/pages/Auth/FindPwd.vue') // 路由级懒加载
                 }
             ]
